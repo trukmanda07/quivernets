@@ -13,8 +13,25 @@ export class MediaCollectionService {
 		const collection = `media-${language}` as 'media-universal' | 'media-en' | 'media-id';
 
 		try {
-			const entry = await getEntry(collection, id);
-			return entry || null;
+			// First try to get by slug directly (in case id matches slug)
+			try {
+				const entry = await getEntry(collection, id);
+				if (entry) return entry;
+			} catch {
+				// Not found by slug, will search by ID field below
+			}
+
+			// Search all entries for matching ID in frontmatter
+			const entries = await getCollection(collection);
+			const found = entries.find(entry => entry.data.id === id);
+			if (found) return found;
+
+			// Try universal collection if language-specific not found
+			if (language !== 'universal') {
+				return this.getMediaById(id, 'universal');
+			}
+
+			return null;
 		} catch {
 			// Try universal collection if language-specific not found
 			if (language !== 'universal') {
