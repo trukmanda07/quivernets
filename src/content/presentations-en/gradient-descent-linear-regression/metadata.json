@@ -15,5 +15,36 @@
   "language": "en",
   "estimatedTime": 70,
   "totalSlides": 21,
-  "author": "QuiverLearn"
+  "author": "QuiverLearn",
+  "citations": [
+    {
+      "id": "goodfellow2016",
+      "authors": ["Ian Goodfellow", "Yoshua Bengio", "Aaron Courville"],
+      "title": "Deep Learning",
+      "publisher": "MIT Press",
+      "year": 2016,
+      "type": "book",
+      "url": "https://www.deeplearningbook.org/",
+      "pages": "Chapter 4"
+    },
+    {
+      "id": "boyd2004",
+      "authors": ["Stephen Boyd", "Lieven Vandenberghe"],
+      "title": "Convex Optimization",
+      "publisher": "Cambridge University Press",
+      "year": 2004,
+      "type": "book",
+      "url": "https://web.stanford.edu/~boyd/cvxbook/"
+    },
+    {
+      "id": "nocedal2006",
+      "authors": ["Jorge Nocedal", "Stephen J. Wright"],
+      "title": "Numerical Optimization",
+      "publisher": "Springer",
+      "year": 2006,
+      "edition": "2nd",
+      "type": "book"
+    }
+  ],
+  "citationFormat": "apa"
 }

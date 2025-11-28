@@ -12,10 +12,13 @@ import ExplorerSidebar from '../components/ExplorerSidebar.astro';
 import TopicsSidebar from '../components/TopicsSidebar.astro';
 import TagBrowseSidebar from '../components/TagBrowseSidebar.astro';
 import PresentationSlideLink from '../components/PresentationSlideLink.astro';
+import Bibliography from '../components/citation/Bibliography.astro';
+import CiteThisArticle from '../components/citation/CiteThisArticle.astro';
 import type { TreeNode } from '../utils/explorerTree';
 import type { Heading } from '../utils/headingExtractor';
 import { TagService } from '../services/tagService';
 import { getCachedBlogPosts } from '../utils/buildCache';
+import { getDefaultCitationRepository } from '../infrastructure/citation/FrontmatterCitationRepository';
 
 type Props = CollectionEntry<'blog'>['data'] & {
 	postId?: string;
@@ -35,6 +38,7 @@ const {
 	language,
 	category,
 	difficulty,
+	author,
 	postId,
 	translationId,
 	translatedVersions,
@@ -74,6 +78,14 @@ if (relatedPresentations.length > 0) {
 		data: foundPresentation
 	};
 }
+
+// Load citations for this blog post
+const citationRepo = getDefaultCitationRepository();
+const citations = await citationRepo.getCitationsForBlogPost(
+	currentSlug || '',
+	currentLang as 'en' | 'id'
+);
+const citationFormat = Astro.props.citationFormat || 'apa';
 ---
 
 <html lang={language || 'en'}>
@@ -285,6 +297,24 @@ if (relatedPresentations.length > 0) {
 						<hr />
 					</div>
 					<slot />
+
+					{/* Cite This Article Section */}
+					<CiteThisArticle
+						title={title}
+						authors={[author || 'QuiverLearn']}
+						pubDate={pubDate}
+						url={Astro.url.href}
+						language={language || 'en'}
+					/>
+
+					{/* Bibliography Section */}
+					{citations && citations.length > 0 && (
+						<Bibliography
+							citations={citations}
+							format={citationFormat}
+							sortBy="author"
+						/>
+					)}
 
 					{/* Related Posts Section */}
 					{postId && language && (

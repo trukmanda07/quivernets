@@ -23,6 +23,7 @@ export interface PresentationMetadata {
   estimatedTime: number;
   totalSlides: number;
   author: string;
+  citationFormat?: 'apa' | 'mla' | 'chicago' | 'ieee';
 }
 
 /**

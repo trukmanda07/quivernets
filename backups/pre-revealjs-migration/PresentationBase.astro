@@ -1,0 +1,1597 @@
+---
+// Generic Presentation Renderer Component
+// Works with any presentation data from collections
+
+import { addLanguagePrefix, getLangFromUrl, useTranslations } from '../utils/i18n';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Slide {
+  title: string;
+  time: string;
+  content: string;
+}
+
+interface Props {
+  slides: Slide[];
+  title: string;
+  totalSlides?: number;
+  relatedBlogPost?: string;
+  language?: string;
+  displayMode?: 'fullscreen' | 'instagram';
+  slug?: string; // For progress tracking
+}
+
+const {
+  slides,
+  title,
+  totalSlides = slides.length,
+  relatedBlogPost,
+  language = 'en',
+  displayMode = 'instagram',
+  slug = ''
+} = Astro.props;
+
+// Get language from URL and load translations
+const pathname = Astro.url.pathname;
+const currentLang = getLangFromUrl(pathname);
+const t = useTranslations(currentLang);
+---
+
+<div class={`presentation-container ${displayMode}`}>
+  <!-- Header with Navigation -->
+  <div class="header bg-white text-gray-800 shadow-md">
+    <!-- Mobile/Desktop Layout -->
+    <div class="header-container">
+      <!-- Top Row: Logo/Menu, Title, Actions -->
+      <div class="header-top">
+        <!-- Hamburger Menu (Mobile Only) -->
+        <button id="mobile-menu-btn" class="mobile-menu-btn md:hidden">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+
+        <!-- Desktop Navigation -->
+        <nav class="desktop-nav hidden md:flex">
+          <a href={addLanguagePrefix('/', currentLang)} class="nav-link">{t.nav.home}</a>
+          <a href={addLanguagePrefix('/blog', currentLang)} class="nav-link">{t.nav.blog}</a>
+          <a href={addLanguagePrefix('/presentations', currentLang)} class="nav-link">{t.nav.presentations}</a>
+          <a href={addLanguagePrefix('/about', currentLang)} class="nav-link">{t.nav.about}</a>
+        </nav>
+
+        <!-- Title (Center on Mobile) -->
+        <h1 class="header-title">{title}</h1>
+
+        <!-- Actions Group -->
+        <div class="header-actions">
+          {relatedBlogPost && (
+            <a
+              href={`/${currentLang}/blog/${relatedBlogPost}`}
+              class="action-btn action-btn-blog"
+              title={t.presentation.readBlog}
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span class="hidden sm:inline">{t.presentation.readBlog}</span>
+            </a>
+          )}
+
+          <div class="relative share-menu-container">
+            <button
+              id="share-btn"
+              class="action-btn action-btn-share"
+              title={t.presentation.shareThisSlide}
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+              </svg>
+              <span class="hidden sm:inline">{t.presentation.share}</span>
+            </button>
+
+            <!-- Share Dropdown Menu -->
+            <div id="share-menu" class="share-menu hidden">
+              <div class="share-menu-content">
+                <button id="share-copy" class="share-menu-item">
+                  <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                  </svg>
+                  <span class="text-sm font-medium">{t.presentation.copyLink}</span>
+                </button>
+
+                <button id="share-twitter" class="share-menu-item">
+                  <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                  </svg>
+                  <span class="text-sm font-medium">{t.presentation.shareOn} X/Twitter</span>
+                </button>
+
+                <button id="share-facebook" class="share-menu-item">
+                  <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                  </svg>
+                  <span class="text-sm font-medium">{t.presentation.shareOn} Facebook</span>
+                </button>
+
+                <button id="share-linkedin" class="share-menu-item">
+                  <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                  </svg>
+                  <span class="text-sm font-medium">{t.presentation.shareOn} LinkedIn</span>
+                </button>
+
+                <button id="share-whatsapp" class="share-menu-item">
+                  <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                  </svg>
+                  <span class="text-sm font-medium">{t.presentation.shareOn} WhatsApp</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <LanguageSwitcher />
+        </div>
+      </div>
+
+      <!-- Bottom Row: Slide Counter (Mobile) -->
+      <div class="header-bottom md:hidden">
+        <div class="slide-counter">
+          Slide <span id="current-slide-num">1</span> of {totalSlides}
+        </div>
+      </div>
+
+      <!-- Slide Counter (Desktop - inline in top row) -->
+      <div class="slide-counter-desktop hidden md:block">
+        Slide <span id="current-slide-num-desktop">1</span> of {totalSlides}
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Menu -->
+    <nav id="mobile-nav" class="mobile-nav hidden">
+      <a href={addLanguagePrefix('/', currentLang)} class="mobile-nav-link">{t.nav.home}</a>
+      <a href={addLanguagePrefix('/blog', currentLang)} class="mobile-nav-link">{t.nav.blog}</a>
+      <a href={addLanguagePrefix('/presentations', currentLang)} class="mobile-nav-link">{t.nav.presentations}</a>
+      <a href={addLanguagePrefix('/about', currentLang)} class="mobile-nav-link">{t.nav.about}</a>
+    </nav>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="slide-wrapper" id="slide-capture-area">
+      <div class="flex justify-between items-center mb-8 border-b pb-4">
+        <h2 id="slide-title" class="text-2xl font-bold text-gray-700">{slides[0].title}</h2>
+        <span id="slide-time" class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+          {slides[0].time}
+        </span>
+      </div>
+      <div id="slide-content" class="slide-content-container" set:html={slides[0].content}></div>
+    </div>
+  </div>
+
+  <!-- Footer Navigation -->
+  <div class="footer-nav">
+    <div class="footer-nav-container">
+      <button
+        id="prev-btn"
+        class="nav-btn nav-btn-prev"
+        disabled
+        aria-label="Previous slide"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span class="hidden sm:inline">Previous</span>
+      </button>
+
+      <div class="slide-dots-container" id="slide-dots">
+        {slides.map((_, idx) => (
+          <button
+            class={`slide-dot ${idx === 0 ? 'active' : ''}`}
+            data-slide={idx}
+            aria-label={`Go to slide ${idx + 1}`}
+          />
+        ))}
+      </div>
+
+      <button
+        id="next-btn"
+        class="nav-btn nav-btn-next"
+        aria-label="Next slide"
+      >
+        <span class="hidden sm:inline">Next</span>
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ slides, slug }}>
+  // ===== PROGRESS TRACKING UTILITIES (Inlined) =====
+  const STORAGE_KEY = 'presentationProgress';
+
+  function loadProgress(presentationSlug) {
+    if (typeof localStorage === 'undefined' || !presentationSlug) return null;
+    try {
+      const data = localStorage.getItem(STORAGE_KEY);
+      const allProgress = data ? JSON.parse(data) : {};
+      return allProgress[presentationSlug] || null;
+    } catch (error) {
+      console.error('Error loading progress:', error);
+      return null;
+    }
+  }
+
+  function saveProgress(presentationSlug, slideIndex, totalSlides) {
+    if (typeof localStorage === 'undefined' || !presentationSlug) return;
+    try {
+      const data = localStorage.getItem(STORAGE_KEY);
+      const allProgress = data ? JSON.parse(data) : {};
+      const isLastSlide = slideIndex === totalSlides - 1;
+
+      allProgress[presentationSlug] = {
+        currentSlide: slideIndex,
+        totalSlides,
+        lastVisited: new Date().toISOString(),
+        completed: isLastSlide,
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allProgress));
+    } catch (error) {
+      console.error('Error saving progress:', error);
+    }
+  }
+
+  // ===== PRESENTATION STATE MANAGEMENT =====
+  let currentSlide = 0;
+
+  // Get DOM elements
+  const slideTitle = document.getElementById('slide-title');
+  const slideTime = document.getElementById('slide-time');
+  const slideContent = document.getElementById('slide-content');
+  const slideWrapper = document.getElementById('slide-capture-area');
+  const currentSlideNum = document.getElementById('current-slide-num');
+  const currentSlideNumDesktop = document.getElementById('current-slide-num-desktop');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const slideDots = document.querySelectorAll('.slide-dot');
+  const shareBtn = document.getElementById('share-btn');
+  const shareMenu = document.getElementById('share-menu');
+  const shareCopyBtn = document.getElementById('share-copy');
+  const shareTwitterBtn = document.getElementById('share-twitter');
+  const shareFacebookBtn = document.getElementById('share-facebook');
+  const shareLinkedInBtn = document.getElementById('share-linkedin');
+  const shareWhatsAppBtn = document.getElementById('share-whatsapp');
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const mobileNav = document.getElementById('mobile-nav');
+
+  // Load saved progress on init
+  function initializeProgress() {
+    if (slug) {
+      const progress = loadProgress(slug);
+      if (progress && progress.currentSlide > 0 && !progress.completed) {
+        // Auto-resume from saved position
+        currentSlide = progress.currentSlide;
+        console.log(`📖 Resuming from slide ${currentSlide + 1} of ${slides.length}`);
+      }
+    }
+  }
+
+  // Update slide display
+  function updateSlide(index) {
+    const slide = slides[index];
+    slideTitle.textContent = slide.title;
+    slideTime.textContent = slide.time;
+    slideContent.innerHTML = slide.content;
+
+    // Update both slide counters (mobile and desktop)
+    currentSlideNum.textContent = (index + 1).toString();
+    if (currentSlideNumDesktop) {
+      currentSlideNumDesktop.textContent = (index + 1).toString();
+    }
+
+    // Render KaTeX math
+    renderKaTeX();
+
+    // Update buttons
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === slides.length - 1;
+
+    // Update dots with new active class
+    slideDots.forEach((dot, idx) => {
+      if (idx === index) {
+        dot.classList.add('active');
+      } else {
+        dot.classList.remove('active');
+      }
+    });
+
+    // Save progress
+    if (slug) {
+      saveProgress(slug, index, slides.length);
+
+      // Show completion message on last slide
+      if (index === slides.length - 1) {
+        console.log('🎉 Presentation completed!');
+      }
+    }
+  }
+
+  // Render KaTeX for math expressions
+  function renderKaTeX() {
+    if (typeof renderMathInElement !== 'undefined') {
+      renderMathInElement(slideContent, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '$', right: '$', display: false},
+        ],
+        throwOnError: false
+      });
+    }
+  }
+
+  // Navigation functions
+  function nextSlide() {
+    if (currentSlide < slides.length - 1) {
+      currentSlide++;
+      updateSlide(currentSlide);
+    }
+  }
+
+  function prevSlide() {
+    if (currentSlide > 0) {
+      currentSlide--;
+      updateSlide(currentSlide);
+    }
+  }
+
+  function goToSlide(index, updateHash = true) {
+    if (index >= 0 && index < slides.length) {
+      currentSlide = index;
+      updateSlide(currentSlide);
+
+      // Update URL hash for sharing (if updateHash is true)
+      if (updateHash) {
+        window.location.hash = `slide-${index + 1}`;
+      }
+    }
+  }
+
+  // ===== HASH NAVIGATION (Deep Linking) =====
+  function loadSlideFromHash() {
+    const hash = window.location.hash;
+    if (hash.startsWith('#slide-')) {
+      const slideNum = parseInt(hash.replace('#slide-', ''), 10);
+      if (!isNaN(slideNum) && slideNum >= 1 && slideNum <= slides.length) {
+        return slideNum - 1; // Convert to 0-based index
+      }
+    }
+    return null;
+  }
+
+  // Handle hash changes (back/forward navigation)
+  window.addEventListener('hashchange', () => {
+    const slideIndex = loadSlideFromHash();
+    if (slideIndex !== null) {
+      goToSlide(slideIndex, false); // Don't update hash again
+    }
+  });
+
+  // ===== SHARE FUNCTIONALITY =====
+  function getCurrentShareUrl() {
+    const slideNum = currentSlide + 1;
+    return window.location.origin + window.location.pathname + `#slide-${slideNum}`;
+  }
+
+  function getCurrentShareText() {
+    const slide = slides[currentSlide];
+    const slideNum = currentSlide + 1;
+    return {
+      title: `${slide.title} - Slide ${slideNum}`,
+      text: `Check out this slide: ${slide.title}`,
+      url: getCurrentShareUrl()
+    };
+  }
+
+  function toggleShareMenu() {
+    shareMenu.classList.toggle('hidden');
+  }
+
+  function closeShareMenu() {
+    shareMenu.classList.add('hidden');
+  }
+
+  function copyLinkToClipboard() {
+    const url = getCurrentShareUrl();
+    navigator.clipboard.writeText(url).then(() => {
+      showNotification('✅ Link copied to clipboard!');
+      closeShareMenu();
+    }).catch((err) => {
+      console.error('Failed to copy:', err);
+      showNotification('❌ Failed to copy link');
+    });
+  }
+
+  function shareToTwitter() {
+    const share = getCurrentShareText();
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(share.text)}&url=${encodeURIComponent(share.url)}`;
+    window.open(twitterUrl, '_blank', 'width=550,height=420');
+    closeShareMenu();
+  }
+
+  function shareToFacebook() {
+    const url = getCurrentShareUrl();
+    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+    window.open(facebookUrl, '_blank', 'width=550,height=420');
+    closeShareMenu();
+  }
+
+  function shareToLinkedIn() {
+    const url = getCurrentShareUrl();
+    const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+    window.open(linkedInUrl, '_blank', 'width=550,height=420');
+    closeShareMenu();
+  }
+
+  function shareToWhatsApp() {
+    const share = getCurrentShareText();
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(share.text + ' ' + share.url)}`;
+    window.open(whatsappUrl, '_blank');
+    closeShareMenu();
+  }
+
+  function showNotification(message) {
+    // Simple notification
+    const notification = document.createElement('div');
+    notification.className = 'fixed top-20 right-4 bg-gray-800 text-white px-4 py-2 rounded shadow-lg z-50 animate-fade-in';
+    notification.textContent = message;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+      notification.classList.add('animate-fade-out');
+      setTimeout(() => notification.remove(), 300);
+    }, 2000);
+  }
+
+  // Close share menu when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.share-menu-container')) {
+      closeShareMenu();
+    }
+  });
+
+  // ===== MOBILE MENU TOGGLE =====
+  function toggleMobileMenu() {
+    if (mobileNav) {
+      mobileNav.classList.toggle('hidden');
+    }
+  }
+
+  // ===== SWIPE GESTURE SUPPORT =====
+  let touchStartX = 0;
+  let touchEndX = 0;
+  let touchStartY = 0;
+  let touchEndY = 0;
+
+  function handleSwipe() {
+    const swipeDistanceX = touchStartX - touchEndX;
+    const swipeDistanceY = Math.abs(touchStartY - touchEndY);
+    const minSwipeDistance = 50;
+
+    // Only trigger if horizontal swipe is dominant (not vertical scroll)
+    if (Math.abs(swipeDistanceX) > minSwipeDistance && Math.abs(swipeDistanceX) > swipeDistanceY) {
+      if (swipeDistanceX > 0) {
+        // Swipe left - next slide
+        nextSlide();
+      } else {
+        // Swipe right - previous slide
+        prevSlide();
+      }
+    }
+  }
+
+  // Event listeners
+  prevBtn.addEventListener('click', prevSlide);
+  nextBtn.addEventListener('click', nextSlide);
+  shareBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleShareMenu();
+  });
+  shareCopyBtn.addEventListener('click', copyLinkToClipboard);
+  shareTwitterBtn.addEventListener('click', shareToTwitter);
+  shareFacebookBtn.addEventListener('click', shareToFacebook);
+  shareLinkedInBtn.addEventListener('click', shareToLinkedIn);
+  shareWhatsAppBtn.addEventListener('click', shareToWhatsApp);
+
+  // Mobile menu toggle
+  if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+  }
+
+  // Touch events for swipe gestures
+  if (slideWrapper) {
+    slideWrapper.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    slideWrapper.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      touchEndY = e.changedTouches[0].screenY;
+      handleSwipe();
+    }, { passive: true });
+  }
+
+  slideDots.forEach((dot, idx) => {
+    dot.addEventListener('click', () => goToSlide(idx));
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      prevSlide();
+    } else if (e.key === 'ArrowRight') {
+      nextSlide();
+    } else if (e.key === 'Home') {
+      goToSlide(0);
+    } else if (e.key === 'End') {
+      goToSlide(slides.length - 1);
+    }
+  });
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', () => {
+    // Priority 1: Check for URL hash (deep link)
+    const hashSlideIndex = loadSlideFromHash();
+    if (hashSlideIndex !== null) {
+      currentSlide = hashSlideIndex;
+      console.log(`🔗 Deep link: Opening slide ${currentSlide + 1}`);
+      updateSlide(currentSlide);
+      return; // Skip progress loading if hash is present
+    }
+
+    // Priority 2: Load saved progress and resume if applicable
+    initializeProgress();
+
+    // Update slide display (will use currentSlide set by initializeProgress)
+    if (currentSlide > 0) {
+      updateSlide(currentSlide);
+    } else {
+      renderKaTeX();
+    }
+  });
+</script>
+
+<style>
+  /* ===== BASE STYLES ===== */
+  .presentation-container {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  /* ===== HEADER STYLES ===== */
+  .header {
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .header-container {
+    padding: 0.75rem 1rem;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .header-title {
+    font-size: clamp(0.875rem, 3vw, 1rem);
+    font-weight: 600;
+    color: #374151;
+    margin: 0;
+    flex: 1;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    background: transparent;
+    border: none;
+    color: #374151;
+    cursor: pointer;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 0.375rem;
+    transition: background-color 0.2s;
+  }
+
+  .mobile-menu-btn:hover {
+    background: #f3f4f6;
+  }
+
+  .mobile-menu-btn:active {
+    background: #e5e7eb;
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .nav-link {
+    font-size: 0.875rem;
+    color: #374151;
+    text-decoration: none;
+    transition: color 0.2s;
+    padding: 0.5rem 0;
+  }
+
+  .nav-link:hover {
+    color: #2563eb;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: white;
+    text-decoration: none;
+    transition: all 0.2s;
+    min-height: 44px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .action-btn-blog {
+    background: #16a34a;
+  }
+
+  .action-btn-blog:hover {
+    background: #15803d;
+  }
+
+  .action-btn-share {
+    background: #9333ea;
+  }
+
+  .action-btn-share:hover {
+    background: #7e22ce;
+  }
+
+  .action-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Share Menu */
+  .share-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    min-width: 14rem;
+    background: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    border: 1px solid #e5e7eb;
+    z-index: 50;
+  }
+
+  .share-menu-content {
+    padding: 0.5rem;
+  }
+
+  .share-menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.375rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.15s;
+    text-align: left;
+    min-height: 44px;
+  }
+
+  .share-menu-item:hover {
+    background: #f3f4f6;
+  }
+
+  .share-menu-item:active {
+    background: #e5e7eb;
+  }
+
+  /* Mobile Navigation */
+  .mobile-nav {
+    border-top: 1px solid #e5e7eb;
+    background: #f9fafb;
+    padding: 0.5rem;
+  }
+
+  .mobile-nav-link {
+    display: block;
+    padding: 0.75rem 1rem;
+    color: #374151;
+    text-decoration: none;
+    border-radius: 0.375rem;
+    transition: background-color 0.15s;
+    font-size: 0.9375rem;
+    min-height: 44px;
+  }
+
+  .mobile-nav-link:hover {
+    background: #e5e7eb;
+  }
+
+  .mobile-nav-link:active {
+    background: #d1d5db;
+    color: #2563eb;
+  }
+
+  /* Slide Counter */
+  .header-bottom {
+    display: flex;
+    justify-content: center;
+    padding-top: 0.5rem;
+    border-top: 1px solid #f3f4f6;
+  }
+
+  .slide-counter,
+  .slide-counter-desktop {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+  }
+
+  .slide-counter-desktop {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* ===== FULLSCREEN MODE (Default) ===== */
+  .presentation-container.fullscreen {
+    width: 100%;
+    min-height: 100vh;
+    background: #f3f4f6;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .presentation-container.fullscreen .main-content {
+    flex: 1;
+    overflow: auto;
+    padding: 2rem;
+  }
+
+  .presentation-container.fullscreen .slide-wrapper {
+    max-width: 72rem;
+    margin: 0 auto;
+    background: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    padding: 3rem;
+    min-height: 600px;
+  }
+
+  /* ===== INSTAGRAM MODE (1080x1080px) ===== */
+  .presentation-container.instagram {
+    min-height: 100vh;
+    background: #e5e7eb;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .presentation-container.instagram .header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    z-index: 50;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .presentation-container.instagram .footer-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+  }
+
+  .presentation-container.instagram .main-content {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding-top: 70px;
+    padding-bottom: 80px;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .presentation-container.instagram .slide-wrapper {
+    width: min(1080px, 90vw, calc(100vh - 160px));
+    height: auto;
+    min-height: min(1080px, 90vw, calc(100vh - 160px));
+    max-width: min(1080px, 90vw, calc(100vh - 160px));
+    max-height: calc(100vh - 160px);
+    margin: 0 auto;
+    background: white;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+    border-radius: 0;
+    padding: 3rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== FOOTER NAVIGATION ===== */
+  .footer-nav {
+    background: white;
+    border-top: 1px solid #e5e7eb;
+    padding: 1rem;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  .footer-nav-container {
+    max-width: 72rem;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 48px;
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: #2563eb;
+    transform: translateY(-1px);
+  }
+
+  .nav-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .nav-btn:disabled {
+    background: #d1d5db;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+
+  /* Slide Dots */
+  .slide-dots-container {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: nowrap;
+    justify-content: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+    max-width: 60%;
+  }
+
+  .slide-dots-container::-webkit-scrollbar {
+    display: none; /* Chrome, Safari */
+  }
+
+  .slide-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    padding: 0;
+    min-width: 40px;
+    min-height: 40px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .slide-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d1d5db;
+    transition: all 0.2s;
+  }
+
+  .slide-dot.active::after {
+    background: #3b82f6;
+    width: 10px;
+    height: 10px;
+  }
+
+  .slide-dot:hover::after {
+    background: #9ca3af;
+    width: 10px;
+    height: 10px;
+  }
+
+  .slide-dot.active:hover::after {
+    background: #2563eb;
+  }
+
+  /* ===== COMMON STYLES ===== */
+  /* Smooth transitions for slide content */
+  #slide-content {
+    animation: fadeIn 0.3s ease-in;
+  }
+
+  /* Add proper spacing and max-width to slide content */
+  .slide-content-container {
+    max-width: 100%;
+    padding: 1rem 0;
+  }
+
+  /* Ensure slide content has proper spacing */
+  .slide-content-container > * {
+    margin-bottom: 1rem;
+  }
+
+  .slide-content-container > *:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Make slide content responsive - scale down text on mobile */
+  @media (max-width: 768px) {
+    .slide-content-container {
+      font-size: clamp(0.75rem, 2.5vw, 1rem);
+    }
+
+    /* Scale down all heading sizes */
+    .slide-content-container h1,
+    .slide-content-container .text-4xl,
+    .slide-content-container .text-5xl,
+    .slide-content-container .text-6xl {
+      font-size: clamp(1.25rem, 5vw, 2rem) !important;
+    }
+
+    .slide-content-container h2,
+    .slide-content-container .text-3xl {
+      font-size: clamp(1rem, 4vw, 1.5rem) !important;
+    }
+
+    .slide-content-container h3,
+    .slide-content-container .text-2xl {
+      font-size: clamp(0.875rem, 3.5vw, 1.25rem) !important;
+    }
+
+    .slide-content-container .text-xl {
+      font-size: clamp(0.75rem, 3vw, 1.125rem) !important;
+    }
+
+    .slide-content-container .text-lg {
+      font-size: clamp(0.7rem, 2.75vw, 1rem) !important;
+    }
+
+    /* Make everything fit and prevent overflow */
+    .slide-content-container * {
+      max-width: 100%;
+      word-wrap: break-word;
+    }
+
+    /* Scale down padding/margins on mobile */
+    .slide-content-container .p-8,
+    .slide-content-container .p-6 {
+      padding: clamp(0.75rem, 3vw, 1.5rem) !important;
+    }
+
+    .slide-content-container .p-4 {
+      padding: clamp(0.5rem, 2vw, 1rem) !important;
+    }
+
+    /* Make grids responsive */
+    .slide-content-container .grid-cols-4 {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    .slide-content-container .grid-cols-3 {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    .slide-content-container .grid-cols-2 {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* Scale down gaps */
+    .slide-content-container .gap-12,
+    .slide-content-container .gap-8,
+    .slide-content-container .gap-6 {
+      gap: 0.5rem !important;
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Ensure buttons are accessible */
+  button:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+  }
+
+  /* Notification animations */
+  @keyframes fadeOut {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(100px);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .animate-fade-out {
+    animation: fadeOut 0.3s ease-in;
+  }
+
+  /* ===== MOBILE RESPONSIVE STYLES ===== */
+
+  /* Tablet & Below (768px) */
+  @media (max-width: 768px) {
+    .header-container {
+      position: relative;
+    }
+
+    .header-top {
+      justify-content: space-between;
+      flex-wrap: nowrap; /* Keep everything on one line */
+      gap: 0.5rem;
+    }
+
+    .header-title {
+      font-size: clamp(0.75rem, 2.5vw, 0.875rem);
+      flex: 1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+      min-width: 0;
+      max-width: 50%; /* Limit title width to prevent pushing buttons */
+    }
+
+    .header-actions {
+      gap: 0.375rem;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-btn {
+      flex-shrink: 0;
+    }
+
+    .desktop-nav {
+      display: none;
+    }
+
+    /* Adjust action buttons on mobile */
+    .action-btn {
+      padding: 0.5rem;
+      font-size: 0;
+      min-width: 36px;
+      min-height: 36px;
+    }
+
+    .action-btn svg {
+      margin: 0;
+      width: 18px;
+      height: 18px;
+    }
+
+    .share-menu {
+      right: auto;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* Slide counter positioning */
+    .slide-counter-desktop {
+      display: none !important;
+    }
+
+    /* Hide bottom slide counter on very small screens to save space */
+    .header-bottom {
+      display: none;
+    }
+  }
+
+  /* Instagram Mode Mobile Responsiveness */
+  @media (max-width: 1200px) {
+    .presentation-container.instagram .slide-wrapper {
+      width: min(1080px, 90vw);
+      height: auto;
+      min-height: 60vh;
+      max-width: 90vw;
+      max-height: none;
+      padding: 2rem;
+    }
+
+    .presentation-container.instagram .main-content {
+      padding-top: clamp(50px, 8vh, 70px);
+      padding-bottom: clamp(50px, 8vh, 80px);
+    }
+  }
+
+  /* Mobile Portrait - Viewport-based sizing */
+  @media (max-width: 768px) and (orientation: portrait) {
+    .presentation-container.instagram .main-content {
+      position: fixed !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      left: 0;
+      right: 0;
+      padding: 0px 0rem 0px !important;
+      overflow-y: auto !important;
+      overflow-x: hidden;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      background: #e5e7eb;
+    }
+
+    .presentation-container.instagram .slide-wrapper {
+      /* Viewport-based sizing - maintains proportions */
+      width: min(96vw, calc(100vh - 135px)) !important;
+      height: auto !important;
+      min-height: min(96vw, calc(100vh - 135px)) !important;
+      max-width: min(96vw, calc(100vh - 135px)) !important;
+      padding: clamp(1.5rem, 4vw, 3rem) !important;
+      margin: 0 auto 0.25rem !important;
+      overflow-y: auto !important;
+      transform: none !important;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+  }
+
+  /* Mobile Landscape - Viewport-based sizing */
+  @media (max-width: 768px) and (orientation: landscape) {
+    .presentation-container.instagram .main-content {
+      position: fixed !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      left: 0;
+      right: 0;
+      padding: 0px 0rem !important;
+      overflow-y: auto !important;
+      overflow-x: hidden;
+      display: flex;
+      align-items: flex-start;
+      justify-content: top;
+      background: #e5e7eb;
+    }
+
+    .presentation-container.instagram .slide-wrapper {
+      /* Viewport-based sizing for landscape - fit to available space */
+      width: min(96vw, calc(100vh - 105px)) !important;
+      height: auto !important;
+      min-height: min(96vw, calc(100vh - 105px)) !important;
+      max-width: min(96vw, calc(100vh - 105px)) !important;
+      padding: clamp(1.5rem, 3vw, 2.5rem) !important;
+      margin: 0 auto 0.25rem !important;
+      overflow-y: auto !important;
+      transform: none !important;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+  }
+
+  /* Small Mobile (< 640px) */
+  @media (max-width: 640px) {
+    .header-container {
+      padding: 0.5rem 0.5rem;
+    }
+
+    .header-top {
+      gap: 0.375rem;
+    }
+
+    .header-title {
+      font-size: clamp(0.6875rem, 2.5vw, 0.8125rem);
+    }
+
+    .header-actions {
+      gap: 0.25rem;
+    }
+
+    .action-btn {
+      padding: 0.375rem;
+      min-width: 32px;
+      min-height: 32px;
+    }
+
+    .action-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .mobile-menu-btn {
+      padding: 0.375rem;
+      min-width: 32px;
+      min-height: 32px;
+    }
+
+    .mobile-menu-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .footer-nav {
+      padding: 0.5rem;
+    }
+
+    .footer-nav-container {
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      padding: 0.5rem;
+      font-size: 0.875rem;
+      min-width: 40px;
+      min-height: 40px;
+    }
+
+    .nav-btn span {
+      display: none;
+    }
+
+    .nav-btn svg {
+      margin: 0;
+      width: 20px;
+      height: 20px;
+    }
+
+    /* More compact slide dots */
+    .slide-dots-container {
+      gap: 0.25rem;
+      max-width: 55%;
+    }
+
+    .slide-dot {
+      min-width: 32px;
+      min-height: 32px;
+    }
+
+    .slide-dot::after {
+      width: 6px;
+      height: 6px;
+    }
+
+    .slide-dot.active::after {
+      width: 8px;
+      height: 8px;
+    }
+
+  }
+
+  /* Very Small Mobile (< 375px) */
+  @media (max-width: 375px) {
+    .header-container {
+      padding: 0.375rem 0.375rem;
+    }
+
+    .header-title {
+      font-size: clamp(0.625rem, 2vw, 0.75rem);
+      max-width: 45%;
+    }
+
+    .action-btn {
+      padding: 0.25rem;
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    .action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .mobile-menu-btn {
+      padding: 0.25rem;
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    .mobile-menu-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .header-actions {
+      gap: 0.125rem;
+    }
+
+    .nav-btn {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0.375rem;
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .slide-dot {
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    .slide-dot::after {
+      width: 5px;
+      height: 5px;
+    }
+
+    .slide-dot.active::after {
+      width: 7px;
+      height: 7px;
+    }
+
+    .footer-nav {
+      padding: 0.375rem;
+    }
+  }
+
+  /* Landscape Mobile Optimization - Critical for mobile landscape */
+  @media (max-height: 500px) and (orientation: landscape) {
+    /* Force mobile layout even if width > 768px */
+    .desktop-nav {
+      display: none !important;
+    }
+
+    .mobile-menu-btn {
+      display: flex !important;
+    }
+
+    /* Ultra compact header - single line */
+    .header-container {
+      padding: 0.25rem 0.5rem;
+    }
+
+    .header-top {
+      gap: 0.375rem;
+      flex-wrap: nowrap !important;
+    }
+
+    .header-title {
+      font-size: clamp(0.625rem, 2vw, 0.75rem);
+      margin: 0;
+      flex: 1;
+      max-width: 40%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .header-bottom {
+      display: none !important; /* Hide slide counter in landscape to save space */
+    }
+
+    .action-btn {
+      padding: 0.25rem;
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    .action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .mobile-menu-btn {
+      min-width: 28px;
+      min-height: 28px;
+      padding: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .header-actions {
+      gap: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    /* Compact footer */
+    .footer-nav {
+      padding: 0.125rem 0.375rem;
+    }
+
+    .footer-nav-container {
+      gap: 0.25rem;
+    }
+
+    .nav-btn {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      min-height: 28px;
+      min-width: 32px;
+    }
+
+    .nav-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .nav-btn span {
+      display: none;
+    }
+
+    /* Slide dots even more compact */
+    .slide-dots-container {
+      gap: 0.125rem;
+      max-width: 45%;
+    }
+
+    .slide-dot {
+      min-width: 24px;
+      min-height: 24px;
+    }
+
+    .slide-dot::after {
+      width: 4px;
+      height: 4px;
+    }
+
+    .slide-dot.active::after {
+      width: 6px;
+      height: 6px;
+    }
+
+    /* Content area optimization for ultra-compact landscape */
+    .presentation-container.instagram .main-content {
+      position: fixed !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      left: 0;
+      right: 0;
+      padding: 32px 0.25rem !important;
+      overflow-y: auto !important;
+      overflow-x: hidden;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      background: #e5e7eb;
+    }
+
+    .presentation-container.instagram .slide-wrapper {
+      /* Viewport-based sizing for very small landscape screens */
+      width: min(97vw, calc(100vh - 68px)) !important;
+      height: auto !important;
+      min-height: min(97vw, calc(100vh - 68px)) !important;
+      max-width: min(97vw, calc(100vh - 68px)) !important;
+      padding: clamp(1rem, 2.5vw, 2rem) !important;
+      margin: 0 auto 0.25rem !important;
+      overflow-y: auto !important;
+      transform: none !important;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Hide slide time badge to save space */
+    #slide-time {
+      display: none;
+    }
+  }
+
+  /* Touch Device Optimizations */
+  @media (hover: none) and (pointer: coarse) {
+    /* Ensure all interactive elements are large enough */
+    button, a, .action-btn, .nav-btn, .slide-dot, .mobile-menu-btn {
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    /* Remove hover effects on touch devices */
+    .nav-link:hover,
+    .action-btn:hover,
+    .nav-btn:hover {
+      transform: none;
+    }
+
+    /* Add active/pressed states instead */
+    .nav-link:active {
+      opacity: 0.7;
+    }
+
+    .action-btn:active,
+    .nav-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+  }
+
+  /* Reduced Motion Support */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    #slide-content {
+      animation: none;
+    }
+  }
+
+  /* Dark Mode Support (Future) */
+  @media (prefers-color-scheme: dark) {
+    /* Can add dark mode styles here in future */
+  }
+</style>

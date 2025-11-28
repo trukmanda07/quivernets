@@ -1,0 +1,66 @@
+---
+/**
+ * Citation Link Component
+ *
+ * Creates a simple clickable link that scrolls to a citation in the bibliography.
+ * Useful for custom citation references in content.
+ */
+
+interface Props {
+  citationId: string;
+  text?: string;
+  className?: string;
+}
+
+const {
+  citationId,
+  text,
+  className = '',
+} = Astro.props;
+
+// Use provided text or default to citation ID
+const linkText = text || citationId;
+---
+
+<a
+  href={`#citation-${citationId}`}
+  class={`citation-link ${className}`}
+  data-citation-id={citationId}
+>
+  {linkText}
+</a>
+
+<style>
+  .citation-link {
+    display: inline;
+    color: var(--color-link, #3b82f6);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--color-link, #3b82f6);
+    transition: all 0.2s ease;
+  }
+
+  .citation-link:hover {
+    color: var(--color-link-hover, #2563eb);
+    border-bottom-style: solid;
+  }
+
+  .citation-link:focus {
+    outline: 2px solid var(--color-accent, #3b82f6);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Print styles */
+  @media print {
+    .citation-link {
+      color: #000;
+      border-bottom: none;
+    }
+
+    .citation-link::after {
+      content: " (see References)";
+      font-size: 0.85em;
+      font-style: italic;
+    }
+  }
+</style>

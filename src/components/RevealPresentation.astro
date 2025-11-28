@@ -6,7 +6,9 @@
  */
 
 import PresentationHeader from './PresentationHeader.astro';
+import Bibliography from './citation/Bibliography.astro';
 import { getLangFromUrl } from '../utils/i18n';
+import type { Citation } from '../domain/citation/Citation';
 
 interface Slide {
   title: string;
@@ -34,6 +36,8 @@ interface RevealConfig {
 interface Props {
   title: string;
   slides: Slide[];
+  citations?: Citation[];
+  citationFormat?: 'apa' | 'mla' | 'chicago' | 'ieee';
   relatedBlogPost?: string;
   language?: string;
   displayMode?: 'fullscreen' | 'instagram';
@@ -44,6 +48,8 @@ interface Props {
 const {
   title,
   slides,
+  citations = [],
+  citationFormat = 'apa',
   relatedBlogPost,
   language = 'en',
   displayMode = 'instagram',
@@ -98,6 +104,20 @@ const revealConfig = { ...defaultConfig, ...config };
         )}
       </section>
     ))}
+
+    {/* Bibliography slide */}
+    {citations && citations.length > 0 && (
+      <section data-transition="slide">
+        <div class="bibliography-slide">
+          <Bibliography
+            citations={citations}
+            format={citationFormat}
+            title="References"
+            sortBy="author"
+          />
+        </div>
+      </section>
+    )}
   </div>
 </div>
 
