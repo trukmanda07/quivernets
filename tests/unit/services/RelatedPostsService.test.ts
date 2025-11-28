@@ -5,8 +5,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { RelatedPostsService } from './RelatedPostsService';
-import { BlogPost } from '../domain/blog/BlogPost';
+import { RelatedPostsService } from '../../../src/services/RelatedPostsService';
+import { BlogPost } from '../../../src/domain/blog/BlogPost';
 import type { CollectionEntry } from 'astro:content';
 
 // Helper to create mock blog post entries

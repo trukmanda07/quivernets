@@ -1,0 +1,110 @@
+---
+// /src/components/media/MediaImage.astro
+import { Image } from 'astro:assets';
+import { MediaCollectionService } from '@services/media/MediaCollectionService';
+
+interface Props {
+  id: string;
+  language?: 'en' | 'id' | 'universal';
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  sizes?: string;
+}
+
+const { id, language = 'universal', class: className, loading = 'lazy', sizes } = Astro.props;
+
+// Fetch media from collection
+const media = await MediaCollectionService.getMediaById(id, language);
+
+if (!media) {
+  throw new Error(`Media asset not found: ${id} (language: ${language})`);
+}
+
+const { data } = media;
+
+// Try to get citation if referenced
+let citation = null;
+if (data.citationId) {
+  try {
+    // Import CitationService dynamically to avoid SSR issues
+    const { CitationService } = await import('../services/citation/CitationService');
+    const citationService = new CitationService();
+    const citations = await citationService.getCitationsForBlogPost(data.citationId, language === 'universal' ? 'en' : language);
+    citation = citations[0] || null;
+  } catch (error) {
+    console.warn(`Failed to load citation ${data.citationId}:`, error);
+  }
+}
+---
+
+<figure class={`media-image ${className || ''}`} data-media-id={id}>
+  <Image
+    src={data.asset}
+    alt={data.alt}
+    loading={loading}
+    width={data.width}
+    height={data.height}
+    sizes={sizes}
+    class="image"
+  />
+
+  {(data.caption || data.credit || citation) && (
+    <figcaption class="caption">
+      {data.caption && <span class="caption-text">{data.caption}</span>}
+
+      {data.credit && !citation && (
+        <span class="credit">Credit: {data.credit}</span>
+      )}
+
+      {citation && (
+        <cite class="citation">
+          Source: {citation.title}
+          {citation.authors && citation.authors.length > 0 && (
+            <span> by {citation.authors.join(', ')}</span>
+          )}
+          {citation.year && <span> ({citation.year})</span>}
+        </cite>
+      )}
+
+      {data.license && (
+        <span class="license">License: {data.license}</span>
+      )}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .media-image {
+    margin: 2rem auto;
+    max-width: 100%;
+  }
+
+  .image {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .caption {
+    margin-top: 0.75rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .caption-text {
+    display: block;
+    font-style: italic;
+    margin-bottom: 0.25rem;
+  }
+
+  .credit,
+  .citation,
+  .license {
+    display: block;
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-top: 0.25rem;
+  }
+</style>

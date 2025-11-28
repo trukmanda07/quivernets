@@ -1,0 +1,29 @@
+{
+  "runs": [
+    {
+      "scenario": "clean-build-1",
+      "buildTime": 11255,
+      "timestamp": "2025-11-03T15:45:03.966Z",
+      "postCount": 7,
+      "pageCount": 60
+    },
+    {
+      "scenario": "clean-build-2",
+      "buildTime": 11717,
+      "timestamp": "2025-11-03T15:45:17.702Z",
+      "postCount": 7,
+      "pageCount": 60
+    },
+    {
+      "scenario": "clean-build-3",
+      "buildTime": 11422,
+      "timestamp": "2025-11-03T15:45:31.138Z",
+      "postCount": 7,
+      "pageCount": 60
+    }
+  ],
+  "average": 11464.666666666666,
+  "min": 11255,
+  "max": 11717,
+  "stdDev": 191.00843495045507
+}

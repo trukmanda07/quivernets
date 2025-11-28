@@ -1,0 +1,303 @@
+---
+title: 'Causal Inference 101: Understanding Cause and Effect'
+description: 'Learn the fundamentals of causal inference and discover how to distinguish true causation from mere correlation using potential outcomes and real-world examples like Simpson''s Paradox.'
+pubDate: 2025-11-05
+author: 'QuiverLearn'
+tags: ['causal-inference', 'statistics', 'data-science', 'research-methods']
+category: 'Data Science'
+difficulty: 'intermediate'
+hasMath: true
+hasCode: false
+estimatedReadingTime: 15
+featured: true
+draft: false
+language: en
+
+citations:
+  - id: pearl2009
+    authors: ["Judea Pearl"]
+    title: "Causality: Models, Reasoning, and Inference"
+    publisher: "Cambridge University Press"
+    year: 2009
+    edition: "2nd"
+    type: "book"
+
+  - id: rubin1974
+    authors: ["Donald B. Rubin"]
+    title: "Estimating causal effects of treatments in randomized and nonrandomized studies"
+    publication: "Journal of Educational Psychology"
+    year: 1974
+    volume: 66
+    issue: 5
+    pages: "688-701"
+    type: "article"
+    doi: "10.1037/h0037350"
+
+  - id: imbens2015
+    authors: ["Guido W. Imbens", "Donald B. Rubin"]
+    title: "Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction"
+    publisher: "Cambridge University Press"
+    year: 2015
+    type: "book"
+
+  - id: hernan2020
+    authors: ["Miguel A. Hernán", "James M. Robins"]
+    title: "Causal Inference: What If"
+    publisher: "Chapman & Hall/CRC"
+    year: 2020
+    type: "book"
+    url: "https://www.hsph.harvard.edu/miguel-hernan/causal-inference-book/"
+
+citationFormat: apa
+---
+
+import DefinitionBox from '../../components/boxes/DefinitionBox.astro';
+import ExampleBox from '../../components/boxes/ExampleBox.astro';
+import InsightBox from '../../components/boxes/InsightBox.astro';
+import CalloutBox from '../../components/boxes/CalloutBox.astro';
+import WarningBox from '../../components/boxes/WarningBox.astro';
+import PracticeProblem from '../../components/boxes/PracticeProblem.astro';
+import SplitView from '../../components/boxes/SplitView.astro';
+import SplitPanel from '../../components/boxes/SplitPanel.astro';
+
+Do you want to improve yourself or your business? Do you want to know the impact of changing something that you can control (like marketing budget and credit limit) on some business outcome or your life you wish to influence (customer applications and default risks)? Then you need causal inference.
+
+Understanding cause and effect is the difference between making informed decisions and expensive mistakes. This blog post introduces the concepts that separate mere correlation from true causation.
+
+## Introduction
+
+<DefinitionBox title="Causal Inference">
+**Causal inference** is the study of cause and effect relationships. These effects come from any treatment, policy, intervention, or action. We want to determine if one action or variable truly causes a change in other variables.
+</DefinitionBox>
+
+<InsightBox title="💡 Why Do We Care?">
+If we know the true causal relationship, we can intervene on the cause to bring about a desired effect. This is fundamental to making data-driven decisions that actually work!
+</InsightBox>
+
+### How Do We Determine Causation?
+
+Basically, we already familiar with this method. We can compare the outcome when action $A$ is taken and the outcome when action $A$ is withheld. When both outcomes differ, then $A$ has a causal effect (causative or preventive) on the outcome. Otherwise, $A$ has no causal effect.
+
+<CalloutBox icon="🎯">
+**The Ideal Concept**: We would have two separate groups that are identical, except for one variable that we want to know the effect of.
+</CalloutBox>
+
+<WarningBox title="⚠️ The Problem with Reality">
+Our world is very, very not ideal. We cannot have perfectly identical groups in practice. This impossibility is the fundamental challenge of causal inference.
+</WarningBox>
+
+## Simpson's Paradox
+
+One of the most famous examples that explains why our world is not ideal for separating groups as identical is **Simpson's Paradox**.
+
+<ExampleBox title="Medical Treatment Paradox">
+Imagine you're a doctor deciding whether to give treatment to patients. We begin experimentation with two groups—$A$ (no treatment) and $B$ (treatment)—comparing the mortality rate of COVID patients who were not given treatment and who received treatment, respectively.
+
+| Group              | Mild Deaths    | Severe Deaths | Total Deaths | Overall Rate |
+| ------------------ | -------------- | ------------- | ------------ | ------------ |
+| $A$ (No Treatment) | 210/1400 (15%) | 30/100 (30%)  | 240/1500     | 16%          |
+| $B$ (Treatment)    | 5/50 (10%)     | 100/500 (20%) | 105/550      | 19%          |
+
+When we look at the overall mortality rate, treatment ($B$) appears **harmful** (16% < 19%), but actually **helps BOTH subgroups**:
+- **Mild patients**: 15% → 10% (5% improvement)
+- **Severe patients**: 30% → 20% (10% improvement)
+
+**This is Simpson's Paradox!**
+</ExampleBox>
+
+<InsightBox title="💡 Why Does This Happen?">
+Group $B$ has a much higher proportion of severe patients (91% vs 7%), who have higher baseline mortality. This compositional difference creates the illusion that treatment is harmful.
+</InsightBox>
+
+### The Role of Confounding
+
+Why are the groups different? Because the group $B$ who receive treatment $(T=1)$ and those in group $A$ who don't receive treatment $(T=0)$ are typically **NOT identical**. They differ in ways that affect the outcome.
+
+In our COVID example:
+
+<SplitView>
+  <SplitPanel side="left" title="Associational Difference">
+    **What We Observe**
+
+    $$
+    \mathbb{E}[Y|T=1] - \mathbb{E}[Y|T=0] = 19\% - 16\% = +3\%
+    $$
+
+    Treatment appears **HARMFUL** based on raw data.
+  </SplitPanel>
+
+  <SplitPanel side="right" title="Causal Difference">
+    **The True Effect**
+
+    $$
+    \mathbb{E}[Y(1)] - \mathbb{E}[Y(0)] = \text{negative}
+    $$
+
+    Treatment is actually **HELPFUL** when accounting for patient condition.
+  </SplitPanel>
+</SplitView>
+
+<DefinitionBox title="Confounding Variable">
+A **confounding variable** is a variable that affects both the treatment assignment and the outcome. In our example, patient condition (mild vs. severe) is a confounder because:
+1. It affects who receives treatment (severe patients are more likely to be treated)
+2. It affects the outcome (severe patients have higher mortality)
+</DefinitionBox>
+
+The difference arises because severe patients (who die more often) are more likely to receive treatment. Remember, our goal is to define groups that are identical. When we don't account for patient condition, the groups are not identical. **This is confounding in action.**
+
+### Another Example: Sleeping with Shoes
+
+<ExampleBox title="The Shoe and Headache Mystery">
+There are some anecdotes that say when we sleep wearing shoes, we will have a headache when we wake up. Suppose we observe:
+
+- People sleeping **with shoes**: 50% have headaches
+- People sleeping **without shoes**: 20% have headaches
+
+This suggests shoes cause headaches! But we can have another Simpson's Paradox. What might the confounding variable be? **Yes, it's drinking alcohol.**
+
+When we ask people if they drank alcohol before sleeping, we get:
+
+| Group      | No Alcohol   | With Alcohol | Overall |
+| ---------- | ------------ | ------------ | ------- |
+| No Shoes   | 60/600 (10%) | 100/200 (50%) | 20%     |
+| With Shoes | 10/50 (20%)  | 140/250 (56%) | 50%     |
+
+Shoes actually don't have much impact on headaches in both groups, but shoe-wearers drink more alcohol, which causes headaches!
+</ExampleBox>
+
+<InsightBox title="💡 Key Lesson">
+Simpson's Paradox reveals the danger of confounding. We need a formal framework to reason about causation correctly. The **potential outcomes framework** provides the mathematical foundation we need.
+</InsightBox>
+
+## Potential Outcomes Framework
+
+We use potential outcomes when inferring the effect of treatment or policy on some outcome. For example, when we have a headache, we take a pill and it might cure us, but if we don't take it, the headache remains. However, we only have **one measurement for one person**. This is called the **factual**—we cannot observe the **counterfactual**. So we cannot measure the difference between treatment and no treatment for the same person.
+
+<DefinitionBox title="Potential Outcomes">
+The **potential outcome** $Y(t)$ denotes what your outcome would be if you were to take treatment $t$.
+
+For each person $i$ in our experiment:
+- $T_i$ = treatment received (1 if treated, 0 if not)
+- $X_i$ = covariates (measured characteristics like age, severity)
+- $Y_i$ = observed outcome
+- $Y_i(1)$ = potential outcome if treated
+- $Y_i(0)$ = potential outcome if not treated
+</DefinitionBox>
+
+### Individual Treatment Effect (ITE)
+
+We can define the Individual Treatment Effect as:
+
+$$
+\tau_i \triangleq Y_i(1) - Y_i(0)
+$$
+
+<WarningBox title="⚠️ The Fundamental Problem of Causal Inference">
+We **cannot observe both** $Y_i(1)$ and $Y_i(0)$ for the same person. We can only observe one—the factual outcome. The other is the counterfactual, which remains unobserved.
+
+This means we **cannot compute the ITE** for any individual!
+</WarningBox>
+
+### Average Treatment Effect (ATE)
+
+Since we cannot compute individual treatment effects, we need a general measurement across all persons in the groups. We can use the **Average Treatment Effect (ATE)**:
+
+$$
+\tau \triangleq \mathbb{E}[Y_i(1) - Y_i(0)] = \mathbb{E}[Y(1) - Y(0)]
+$$
+
+where the average is over the individuals $i$ if $Y_i(t)$ is deterministic. If $Y_i(t)$ is random, the average is also over any other randomness.
+
+<CalloutBox icon="📊">
+**How do we actually compute the ATE?** By the linearity of expectation, we can express it as:
+
+$$
+\mathbb{E}[Y_i(1) - Y_i(0)] = \mathbb{E}[Y(1)] - \mathbb{E}[Y(0)]
+$$
+</CalloutBox>
+
+### Association vs. Causation
+
+This equation looks similar to the associational difference $\mathbb{E}[Y|T=1] - \mathbb{E}[Y|T=0]$. But are they the same? **Unfortunately, they are different.**
+
+<SplitView>
+  <SplitPanel side="left" title="Associational Quantity">
+    **What We Observe**
+
+    $$
+    \mathbb{E}[Y|T=1] - \mathbb{E}[Y|T=0]
+    $$
+
+    This compares the average outcome of those who **chose** to be treated vs. those who **chose** not to be treated.
+
+    Subject to confounding bias.
+  </SplitPanel>
+
+  <SplitPanel side="right" title="Causal Quantity">
+    **What We Want**
+
+    $$
+    \mathbb{E}[Y(1)] - \mathbb{E}[Y(0)]
+    $$
+
+    This compares what would happen if **everyone** were treated vs. if **everyone** were not treated.
+
+    The true causal effect.
+  </SplitPanel>
+</SplitView>
+
+<InsightBox title="💡 Mathematical Proof">
+This difference is the **mathematical proof** that **correlation is not causation**!
+
+The associational difference includes selection bias and confounding, while the causal quantity represents the true effect of the treatment.
+</InsightBox>
+
+## Key Takeaways
+
+<CalloutBox icon="🎯">
+**1. Causation Requires Comparing Identical Groups**
+
+But this is impossible in practice since we can't observe both treated and untreated outcomes for the same person (the fundamental problem of causal inference).
+</CalloutBox>
+
+<CalloutBox icon="⚠️">
+**2. Confounding Creates Illusions**
+
+Simpson's Paradox shows how failing to account for confounders can completely reverse conclusions. What appears harmful might actually be helpful, and vice versa.
+</CalloutBox>
+
+<CalloutBox icon="📐">
+**3. Potential Outcomes Formalize Causation**
+
+The framework distinguishes:
+- **Factual**: what we observe
+- **Counterfactual**: what would have happened under a different treatment
+</CalloutBox>
+
+<CalloutBox icon="≠">
+**4. Association ≠ Causation**
+
+Mathematically:
+
+$$
+\mathbb{E}[Y|T=1] - \mathbb{E}[Y|T=0] \neq \mathbb{E}[Y(1)] - \mathbb{E}[Y(0)]
+$$
+
+The left side is what we observe (association). The right side is what we want (causation).
+</CalloutBox>
+
+## What's Next?
+
+In the next post, we'll explore:
+
+- **Randomized Controlled Trials (RCTs)** - why randomization solves confounding
+- **Observational methods** - techniques like matching, machine learning (regression), and instrumental variables when randomization isn't possible
+- **Practical applications** - real business cases where causal inference drives decisions
+
+<InsightBox title="💡 Stay Tuned!">
+Understanding these foundational concepts prepares you to tackle real-world causal questions. In the next article, we'll learn how to actually estimate causal effects using various methods!
+</InsightBox>
+
+---
+
+**Related Topics**: *Statistics, A/B Testing, Experimental Design, Data Science*

@@ -1,0 +1,226 @@
+---
+/**
+ * Bibliography Component
+ *
+ * Displays a formatted bibliography section with academic citations.
+ * Supports multiple citation formats (APA, MLA, Chicago, IEEE).
+ */
+
+import type { Citation } from '@domain/citation/Citation';
+import type { CitationFormat } from '@domain/citation/Citation';
+import { CitationService } from '@services/citation/CitationService';
+
+interface Props {
+  citations: Citation[];
+  format?: CitationFormat;
+  title?: string;
+  sortBy?: 'author' | 'year' | 'title';
+  groupByType?: boolean;
+  className?: string;
+}
+
+const {
+  citations,
+  format = 'apa',
+  title = 'References',
+  sortBy = 'author',
+  groupByType = false,
+  className = '',
+} = Astro.props;
+
+// Return early if no citations
+if (!citations || citations.length === 0) {
+  return null;
+}
+
+// Generate bibliography
+const bibliography = CitationService.generateBibliography(citations, format, {
+  sortBy,
+  groupByType,
+});
+
+// Sort citations for rendering
+const sortedCitations = CitationService.sortCitations([...citations], sortBy);
+
+// Get grouped citations if needed
+let groupedCitations: Record<string, Citation[]> = {};
+if (groupByType) {
+  const types = CitationService.getUniqueCitationTypes(citations);
+  types.forEach(type => {
+    groupedCitations[type] = CitationService.filterByType(sortedCitations, type);
+  });
+}
+---
+
+<section class={`bibliography ${className}`} id="bibliography">
+  <h2 class="bibliography__title">{title}</h2>
+
+  {groupByType ? (
+    <div class="bibliography__grouped">
+      {Object.entries(groupedCitations).map(([type, typeCitations]) => (
+        <div class="bibliography__group" data-type={type}>
+          <h3 class="bibliography__group-title">
+            {type === 'book' && 'Books'}
+            {type === 'article' && 'Journal Articles'}
+            {type === 'paper' && 'Conference Papers'}
+            {type === 'website' && 'Websites'}
+            {type === 'other' && 'Other Sources'}
+          </h3>
+          <ol class="bibliography__list">
+            {typeCitations.map((citation) => (
+              <li
+                class="bibliography__item"
+                id={`citation-${citation.getId()}`}
+                data-citation-id={citation.getId()}
+              >
+                <div class="bibliography__entry" set:html={CitationService.formatCitation(citation, format)} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <ol class="bibliography__list">
+      {sortedCitations.map((citation) => (
+        <li
+          class="bibliography__item"
+          id={`citation-${citation.getId()}`}
+          data-citation-id={citation.getId()}
+        >
+          <div class="bibliography__entry" set:html={CitationService.formatCitation(citation, format)} />
+        </li>
+      ))}
+    </ol>
+  )}
+</section>
+
+<style>
+  .bibliography {
+    margin: 3rem 0;
+    padding: 2rem 0;
+    border-top: 2px solid var(--color-border, #e5e7eb);
+  }
+
+  .bibliography__title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--color-heading, #111827);
+  }
+
+  .bibliography__grouped {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .bibliography__group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .bibliography__group-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-heading, #374151);
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border, #e5e7eb);
+  }
+
+  .bibliography__list {
+    list-style: none;
+    counter-reset: citation;
+    padding: 0;
+    margin: 0;
+  }
+
+  .bibliography__item {
+    counter-increment: citation;
+    position: relative;
+    padding-left: 2.5rem;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .bibliography__item::before {
+    content: "[" counter(citation) "]";
+    position: absolute;
+    left: 0;
+    font-weight: 600;
+    color: var(--color-accent, #3b82f6);
+  }
+
+  .bibliography__entry {
+    font-size: 0.95rem;
+    color: var(--color-text, #374151);
+  }
+
+  /* Hanging indent for traditional bibliography style */
+  .bibliography__entry :global(p) {
+    margin: 0;
+    text-indent: -2rem;
+    padding-left: 2rem;
+  }
+
+  /* Links in citations */
+  .bibliography__entry :global(a) {
+    color: var(--color-link, #3b82f6);
+    text-decoration: none;
+    word-break: break-word;
+  }
+
+  .bibliography__entry :global(a:hover) {
+    text-decoration: underline;
+  }
+
+  /* Emphasis (italics) in citations */
+  .bibliography__entry :global(em) {
+    font-style: italic;
+  }
+
+  /* Responsive design */
+  @media (max-width: 640px) {
+    .bibliography {
+      margin: 2rem 0;
+      padding: 1.5rem 0;
+    }
+
+    .bibliography__title {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .bibliography__item {
+      padding-left: 2rem;
+      font-size: 0.9rem;
+    }
+
+    .bibliography__group-title {
+      font-size: 1.125rem;
+    }
+  }
+
+  /* Print styles */
+  @media print {
+    .bibliography {
+      page-break-before: always;
+      margin-top: 2rem;
+    }
+
+    .bibliography__title {
+      font-size: 14pt;
+    }
+
+    .bibliography__entry {
+      font-size: 10pt;
+      line-height: 1.4;
+    }
+
+    .bibliography__item {
+      page-break-inside: avoid;
+    }
+  }
+</style>

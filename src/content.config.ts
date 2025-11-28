@@ -49,8 +49,82 @@ const blogId = defineCollection({
 	schema: blogSchema,
 });
 
+// Media collection schema
+const mediaCollectionSchema = ({ image }: { image: any }) =>
+	z.object({
+		// Identity
+		id: z.string().min(1, "Media ID required"),
+
+		// The actual image asset (Astro's type-safe image)
+		asset: image(),
+
+		// Metadata
+		title: z.string().min(1, "Title required for management"),
+		alt: z.string(), // Can be empty for decorative
+		caption: z.string().optional(),
+
+		// Classification
+		type: z.enum(['illustration', 'diagram', 'photo', 'screenshot', 'decorative']).default('illustration'),
+		category: z.string().optional(), // e.g., 'mathematics', 'programming', 'data-science'
+		tags: z.array(z.string()).default([]),
+
+		// Context
+		language: z.enum(['en', 'id', 'universal']).default('universal'),
+		usedIn: z.object({
+			blogPosts: z.array(z.string()).default([]),
+			presentations: z.array(z.string()).default([]),
+		}).default({ blogPosts: [], presentations: [] }),
+
+		// Citation
+		citationId: z.string().optional(),
+		credit: z.string().optional(), // Simple attribution if no full citation
+		license: z.enum(['CC0', 'CC-BY', 'CC-BY-SA', 'All Rights Reserved', 'Fair Use']).optional(),
+
+		// Technical
+		format: z.enum(['png', 'jpg', 'jpeg', 'webp', 'avif', 'svg']),
+		width: z.number().positive().optional(),
+		height: z.number().positive().optional(),
+		fileSize: z.number().positive().optional(), // in bytes
+
+		// Management
+		createdAt: z.coerce.date(),
+		updatedAt: z.coerce.date().optional(),
+		status: z.enum(['active', 'archived', 'deprecated']).default('active'),
+	})
+	.refine(
+		(data) => {
+			// Accessibility validation
+			if (data.type !== 'decorative' && (!data.alt || data.alt.trim().length === 0)) {
+				return false;
+			}
+			return true;
+		},
+		{
+			message: "Non-decorative images must have alt text (WCAG 2.1 Level A)",
+		}
+	);
+
+// Define media collections (one per language + universal)
+const mediaUniversal = defineCollection({
+	loader: glob({ base: './src/content/media-universal', pattern: '**/*.{md,mdx}' }),
+	schema: mediaCollectionSchema,
+});
+
+const mediaEn = defineCollection({
+	loader: glob({ base: './src/content/media-en', pattern: '**/*.{md,mdx}' }),
+	schema: mediaCollectionSchema,
+});
+
+const mediaId = defineCollection({
+	loader: glob({ base: './src/content/media-id', pattern: '**/*.{md,mdx}' }),
+	schema: mediaCollectionSchema,
+});
+
 export const collections = {
 	blog, // Keep for backward compatibility during migration
 	'blog-en': blogEn,
 	'blog-id': blogId,
+	'media-universal': mediaUniversal,
+	'media-en': mediaEn,
+	'media-id': mediaId,
 };

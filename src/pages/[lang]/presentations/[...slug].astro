@@ -12,6 +12,7 @@ import RevealLayout from '../../../layouts/RevealLayout.astro';
 import RevealPresentation from '../../../components/RevealPresentation.astro';
 import { getDefaultPresentationService } from '../../../services/presentation/PresentationService';
 import { getDefaultPresentationRepository } from '../../../infrastructure/presentation/FileSystemPresentationRepository';
+import { getDefaultCitationRepository } from '../../../infrastructure/citation/FrontmatterCitationRepository';
 import type { Language } from '../../../domain/blog/types';
 
 export async function getStaticPaths() {
@@ -21,6 +22,8 @@ export async function getStaticPaths() {
   const service = getDefaultPresentationService();
 
   // Generate paths for all presentations in all languages
+  const citationRepo = getDefaultCitationRepository();
+
   for (const lang of languages) {
     const slugs = await repository.getSlugs(lang);
 
@@ -29,6 +32,9 @@ export async function getStaticPaths() {
       const presentation = await service.getPresentationBySlug(slug, lang);
 
       if (presentation) {
+        // Load citations for this presentation
+        const citations = await citationRepo.getCitationsForPresentation(slug, lang);
+
         paths.push({
           params: { lang, slug },
           props: {
@@ -43,8 +49,10 @@ export async function getStaticPaths() {
               estimatedTime: presentation.estimatedTime,
               totalSlides: presentation.totalSlides,
               author: presentation.author,
+              citationFormat: presentation.citationFormat || 'apa',
             },
             slides: presentation.slides,
+            citations,
             lang,
             slug
           }
@@ -59,11 +67,12 @@ export async function getStaticPaths() {
 interface Props {
   metadata: any;
   slides: any[];
+  citations: any[];
   lang: string;
   slug: string;
 }
 
-const { metadata, slides, lang, slug } = Astro.props;
+const { metadata, slides, citations, lang, slug } = Astro.props;
 ---
 
 <RevealLayout
@@ -75,6 +84,8 @@ const { metadata, slides, lang, slug } = Astro.props;
   <RevealPresentation
     title={metadata.title}
     slides={slides}
+    citations={citations}
+    citationFormat={metadata.citationFormat}
     relatedBlogPost={metadata.relatedBlogPost}
     language={lang}
     displayMode="instagram"

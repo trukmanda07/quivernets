@@ -1,0 +1,100 @@
+---
+/**
+ * Inline Citation Component
+ *
+ * Renders inline citations within content (e.g., "(Smith, 2020)" or "[1]").
+ * Links to the bibliography entry.
+ */
+
+import type { Citation } from '@domain/citation/Citation';
+import type { CitationFormat } from '@domain/citation/Citation';
+import { CitationService } from '@services/citation/CitationService';
+
+interface Props {
+  citationId: string;
+  citations: Citation[];
+  format?: CitationFormat;
+  style?: 'numeric' | 'author-year';
+  className?: string;
+}
+
+const {
+  citationId,
+  citations,
+  format = 'apa',
+  style = 'author-year',
+  className = '',
+} = Astro.props;
+
+// Find the citation by ID
+const citation = CitationService.findCitationById(citations, citationId);
+
+if (!citation) {
+  console.warn(`Citation with ID "${citationId}" not found`);
+  return null;
+}
+
+// Get the index for numeric citations
+const index = citations.findIndex(c => c.getId() === citationId);
+
+// Generate inline citation text
+const inlineCitation = CitationService.generateInlineCitation(
+  citation,
+  format,
+  style,
+  index
+);
+---
+
+<a
+  href={`#citation-${citationId}`}
+  class={`inline-citation inline-citation--${style} ${className}`}
+  data-citation-id={citationId}
+  aria-label={`Citation: ${citation.getTitle()}`}
+  title={citation.getTitle()}
+>
+  {inlineCitation}
+</a>
+
+<style>
+  .inline-citation {
+    display: inline;
+    color: var(--color-accent, #3b82f6);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .inline-citation:hover {
+    text-decoration: underline;
+    color: var(--color-accent-dark, #2563eb);
+  }
+
+  .inline-citation:focus {
+    outline: 2px solid var(--color-accent, #3b82f6);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Numeric style: [1] */
+  .inline-citation--numeric {
+    font-size: 0.85em;
+    vertical-align: super;
+    line-height: 0;
+  }
+
+  /* Author-year style: (Smith, 2020) */
+  .inline-citation--author-year {
+    font-size: inherit;
+    vertical-align: baseline;
+  }
+
+  /* Print styles */
+  @media print {
+    .inline-citation {
+      color: #000;
+      text-decoration: none;
+    }
+  }
+</style>

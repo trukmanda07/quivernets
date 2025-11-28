@@ -39,6 +39,7 @@ export interface PresentationDetailViewModel {
   estimatedTime: number;
   totalSlides: number;
   author: string;
+  citationFormat?: 'apa' | 'mla' | 'chicago' | 'ieee';
   slides: Array<{
     title: string;
     time: string;
@@ -231,6 +232,7 @@ export class PresentationService {
       estimatedTime: presentation.getEstimatedTime(),
       totalSlides: presentation.getSlideCount(),
       author: presentation.getAuthor(),
+      citationFormat: presentation.metadata.citationFormat,
       slides: presentation.slides.map((slide) => ({
         title: slide.getTitle(),
         time: slide.getFormattedTime(),
