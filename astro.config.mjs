@@ -9,6 +9,7 @@ import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 
 import tailwindcss from '@tailwindcss/vite';
+import validateMediaReferences from './plugins/validate-media-references';
 
 // https://astro.build/config
 export default defineConfig({
@@ -32,6 +33,21 @@ export default defineConfig({
     ],
   },
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      validateMediaReferences({
+        failOnError: true,
+        failOnWarning: false,
+        verbose: true,
+      }),
+    ],
+    resolve: {
+      alias: {
+        '@domain': '/src/domain',
+        '@services': '/src/services',
+        '@infrastructure': '/src/infrastructure',
+        '@repositories': '/src/repositories',
+      },
+    },
   },
 });

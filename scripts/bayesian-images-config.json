@@ -1,0 +1,100 @@
+{
+  "images": [
+    {
+      "sourcePath": "notes/learning_bayesian/Pasted image 20251126071039.png",
+      "id": "bayesian-ball-3-permutations",
+      "title": "Three Ball Permutations",
+      "alt": "Diagram showing all 6 permutations of 3 colored balls labeled A, B, and C arranged in different orders",
+      "caption": "All possible orderings of 3 balls - there are 3! = 6 permutations",
+      "type": "diagram",
+      "category": "mathematics",
+      "tags": ["probability", "permutations", "combinatorics", "bayesian"],
+      "language": "universal",
+      "description": "Visual representation of all possible permutations when arranging 3 distinct balls (A, B, C) in 3 positions, demonstrating the fundamental concept that n! permutations exist for n distinct objects.",
+      "usedIn": {
+        "blogPosts": ["bayesian-thinking-ball-arrangement-puzzle"],
+        "presentations": []
+      }
+    },
+    {
+      "sourcePath": "notes/learning_bayesian/Pasted image 20251126070709.png",
+      "id": "bayesian-ball-3-remaining",
+      "title": "Remaining Arrangements After First Guess (3 Balls)",
+      "alt": "Diagram showing the 3 remaining valid permutations after eliminating incorrect positions from the first guess",
+      "caption": "After the first guess eliminates certain positions, only 3 arrangements remain possible",
+      "type": "diagram",
+      "category": "mathematics",
+      "tags": ["probability", "bayesian-inference", "elimination", "strategy"],
+      "language": "universal",
+      "description": "Illustration of Bayesian probability updating: after guessing A-B-C and getting all wrong, we can eliminate positions and narrow down to only 3 possible remaining arrangements (B-C-A, C-A-B).",
+      "usedIn": {
+        "blogPosts": ["bayesian-thinking-ball-arrangement-puzzle"],
+        "presentations": []
+      }
+    },
+    {
+      "sourcePath": "notes/learning_bayesian/Pasted image 20251126070728.png",
+      "id": "bayesian-ball-4-permutations",
+      "title": "Four Ball Permutations",
+      "alt": "Diagram displaying all 24 permutations of 4 colored balls labeled A, B, C, and D",
+      "caption": "All possible orderings of 4 balls - there are 4! = 24 permutations",
+      "type": "diagram",
+      "category": "mathematics",
+      "tags": ["probability", "permutations", "combinatorics"],
+      "language": "universal",
+      "description": "Complete visualization of all 24 possible permutations when arranging 4 distinct balls, showing how the number of arrangements grows factorially with the number of objects.",
+      "usedIn": {
+        "blogPosts": ["bayesian-thinking-ball-arrangement-puzzle"],
+        "presentations": []
+      }
+    },
+    {
+      "sourcePath": "notes/learning_bayesian/Pasted image 20251126070822.png",
+      "id": "bayesian-ball-4-remaining",
+      "title": "Remaining Arrangements After First Guess (4 Balls)",
+      "alt": "Diagram showing 9 remaining valid permutations of 4 balls after Bayesian elimination from the first guess",
+      "caption": "After eliminating impossible positions, 9 arrangements remain from the original 24",
+      "type": "diagram",
+      "category": "mathematics",
+      "tags": ["probability", "bayesian-inference", "elimination"],
+      "language": "universal",
+      "description": "Demonstrates how Bayesian updating reduces the possibility space from 24 to 9 arrangements after one guess, showing the power of elimination in probability reasoning.",
+      "usedIn": {
+        "blogPosts": ["bayesian-thinking-ball-arrangement-puzzle"],
+        "presentations": []
+      }
+    },
+    {
+      "sourcePath": "notes/learning_bayesian/Pasted image 20251126070902.png",
+      "id": "bayesian-ball-5-permutations",
+      "title": "Five Ball Permutations",
+      "alt": "Diagram showing all 120 permutations of 5 colored balls labeled A, B, C, D, and E",
+      "caption": "All possible orderings of 5 balls - there are 5! = 120 permutations",
+      "type": "diagram",
+      "category": "mathematics",
+      "tags": ["probability", "permutations", "combinatorics"],
+      "language": "universal",
+      "description": "Comprehensive visualization of all 120 possible permutations for 5 distinct balls, illustrating the factorial growth pattern and preparing for the n² magic balls formula.",
+      "usedIn": {
+        "blogPosts": ["bayesian-thinking-ball-arrangement-puzzle"],
+        "presentations": []
+      }
+    },
+    {
+      "sourcePath": "notes/learning_bayesian/Pasted image 20251126070924.png",
+      "id": "bayesian-ball-5-remaining",
+      "title": "Remaining Arrangements After First Guess (5 Balls)",
+      "alt": "Diagram showing remaining valid permutations of 5 balls after Bayesian position elimination",
+      "caption": "After the first guess and elimination, the remaining possible arrangements",
+      "type": "diagram",
+      "category": "mathematics",
+      "tags": ["probability", "bayesian-inference", "elimination"],
+      "language": "universal",
+      "description": "Shows the reduced possibility space after applying Bayesian elimination to 5 balls, demonstrating the pattern that leads to the n² formula for maximum guesses needed.",
+      "usedIn": {
+        "blogPosts": ["bayesian-thinking-ball-arrangement-puzzle"],
+        "presentations": []
+      }
+    }
+  ]
+}
