@@ -1,0 +1,46 @@
+---
+id: "permutations-3-balls"
+# asset: "./permutations-3-balls.png"
+# This field is required by schema but commented out for testing
+# asset: ""
+title: "Three Ball Permutations Diagram"
+alt: "Diagram showing all 6 permutations of 3 colored balls labeled A, B, and C arranged in different orders"
+caption: "All possible orderings of 3 balls - there are 3! = 6 permutations"
+
+type: "diagram"
+category: "mathematics"
+tags: ["combinatorics", "permutations", "probability"]
+
+language: "universal"
+usedIn:
+  blogPosts: []
+  presentations: []
+
+format: "png"
+width: 800
+height: 600
+fileSize: 45320
+
+createdAt: 2025-11-27
+status: "active"
+---
+
+## Description
+
+This diagram illustrates the fundamental concept of permutations using a simple example of 3 colored balls (A, B, C). Each ball can occupy any of the 3 positions, resulting in 3! = 6 total permutations.
+
+## Educational Context
+
+Used to teach:
+- Basic combinatorics
+- Permutation counting
+- Probability calculations
+- Bayesian reasoning fundamentals
+
+## Alternative Text Guidelines
+
+The alt text should describe:
+- Number of balls (3)
+- Their labels (A, B, C)
+- What the diagram shows (all possible orderings)
+- The key insight (6 permutations)
