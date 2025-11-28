@@ -16,7 +16,8 @@
     "test:e2e:debug": "playwright test --debug",
     "test:all": "npm run test && npm run build && npm run test:e2e",
     "benchmark": "tsx scripts/measure-build-performance.ts",
-    "benchmark:quick": "tsx scripts/measure-build-performance.ts --quick"
+    "benchmark:quick": "tsx scripts/measure-build-performance.ts --quick",
+    "migrate:images": "tsx scripts/migrate-images.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.7",
@@ -39,8 +40,11 @@
     "@types/reveal.js": "^5.2.1",
     "@vitest/coverage-v8": "^3.2.4",
     "@vitest/ui": "^3.2.4",
+    "chalk": "^5.6.2",
+    "glob": "^13.0.0",
     "gray-matter": "^4.0.3",
     "happy-dom": "^20.0.5",
+    "inquirer": "^13.0.1",
     "playwright": "^1.56.1",
     "tsx": "^4.20.6",
     "vitest": "^3.2.4"
